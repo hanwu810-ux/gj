@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>下载工具 - 无水印视频解析下载</title>
+<meta name="description" content="粘贴抖音、B站、快手、小红书、TikTok、微博等链接，解析无水印视频、图片、封面和背景音乐，免费下载。" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; background: #f5f6f8; color: #222; }
+  .notice { background: #fff3b0; color: #7a5b00; text-align: center; padding: 10px 16px; font-size: 14px; border-bottom: 1px solid #f0df8a; }
+  .wrap { max-width: 880px; margin: 0 auto; padding: 36px 16px 60px; }
+  h1 { text-align: center; font-size: 34px; letter-spacing: 2px; }
+  .sub { text-align: center; color: #666; margin: 10px 0 26px; font-size: 15px; }
+  .platforms { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 22px; }
+  .platforms span { background: #fff; border: 1px solid #e3e6ea; border-radius: 999px; padding: 5px 14px; font-size: 13px; color: #555; }
+  .box { background: #fff; border-radius: 14px; padding: 20px; box-shadow: 0 4px 24px rgba(0,0,0,.06); }
+  textarea { width: 100%; min-height: 96px; border: 1.5px solid #dfe3e8; border-radius: 10px; padding: 14px; font-size: 16px; resize: vertical; outline: none; }
+  textarea:focus { border-color: #2f7bff; }
+  .row { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+  button { border: 0; border-radius: 10px; padding: 13px 26px; font-size: 16px; cursor: pointer; color: #fff; }
+  button:disabled { opacity: .55; cursor: wait; }
+  .btn-parse { background: #2f7bff; flex: 1; min-width: 160px; }
+  .btn-batch { background: #22a06b; flex: 1; min-width: 160px; }
+  .btn-ghost { background: #eef1f4; color: #444; }
+  .hint { color: #888; font-size: 13px; margin-top: 12px; line-height: 1.7; }
+  .status { text-align: center; color: #666; margin: 20px 0 0; font-size: 15px; min-height: 22px; }
+  .card { background: #fff; border-radius: 14px; padding: 18px; margin-top: 18px; box-shadow: 0 4px 24px rgba(0,0,0,.06); display: flex; gap: 16px; }
+  .card img.cover { width: 150px; height: 200px; object-fit: cover; border-radius: 10px; background: #eee; flex-shrink: 0; }
+  .card .main { flex: 1; min-width: 0; }
+  .tag { display: inline-block; background: #eaf2ff; color: #2f7bff; font-size: 12px; padding: 2px 10px; border-radius: 999px; margin-bottom: 8px; }
+  .title { font-size: 17px; font-weight: 600; line-height: 1.5; word-break: break-all; }
+  .meta { color: #888; font-size: 13px; margin: 6px 0 12px; }
+  .dl { display: flex; flex-wrap: wrap; gap: 8px; }
+  .dl a { text-decoration: none; background: #2f7bff; color: #fff; padding: 9px 16px; border-radius: 8px; font-size: 14px; }
+  .dl a.alt { background: #eef1f4; color: #333; }
+  .dl a.green { background: #22a06b; }
+  .thumbs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .thumbs img { width: 84px; height: 84px; object-fit: cover; border-radius: 8px; }
+  .warn { color: #b26a00; font-size: 13px; margin-top: 10px; line-height: 1.6; }
+  .err { color: #c0392b; font-size: 14px; margin-top: 6px; line-height: 1.6; word-break: break-all; }
+  .history { margin-top: 34px; }
+  .history h2 { font-size: 17px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+  .history h2 button { background: none; color: #999; font-size: 13px; padding: 4px 8px; }
+  .hitem { background: #fff; border-radius: 10px; padding: 12px 16px; margin-bottom: 8px; display: flex; gap: 12px; align-items: center; font-size: 14px; }
+  .hitem .t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .hitem button { background: #eef1f4; color: #333; padding: 6px 14px; font-size: 13px; border-radius: 8px; }
+  footer { text-align: center; color: #999; font-size: 13px; line-height: 1.9; padding: 0 16px 40px; }
+  @media (max-width: 560px) {
+    h1 { font-size: 27px; }
+    .card { flex-direction: column; }
+    .card img.cover { width: 100%; height: 220px; }
+  }
+</style>
+</head>
+<body>
+<div class="notice">📢 粘贴分享链接即可解析无水印视频 / 图片，免费使用，无需登录</div>
+<div class="wrap">
+  <h1>下载工具</h1>
+  <p class="sub">复制链接 → 粘贴到下面 → 点解析 → 下载保存，就这么简单</p>
+  <div class="platforms">
+    <span>抖音</span><span>哔哩哔哩</span><span>快手</span><span>小红书</span><span>TikTok</span><span>微博</span><span>X / Twitter</span><span>YouTube 封面</span>
+  </div>
+  <div class="box">
+    <textarea id="input" placeholder="把分享链接或整段分享文案粘贴到这里…&#10;批量解析：一行一个链接，最多 20 条"></textarea>
+    <div class="row">
+      <button class="btn-parse" id="btnParse">解析链接</button>
+      <button class="btn-batch" id="btnBatch">批量解析</button>
+      <button class="btn-ghost" id="btnPaste">粘贴</button>
+      <button class="btn-ghost" id="btnClear">清空</button>
+    </div>
+    <p class="hint">使用方法：在抖音/B站等 App 里点「分享 → 复制链接」，回到这里粘贴后点「解析链接」。批量解析可一次粘贴多条（一行一条）。解析结果里的下载按钮会直接保存文件到你的设备。</p>
+  </div>
+  <p class="status" id="status"></p>
+  <div id="results"></div>
+  <div class="history" id="historyBox" hidden>
+    <h2>解析历史 <button id="btnClearHistory">清空历史</button></h2>
+    <div id="history"></div>
+  </div>
+</div>
+<footer>
+  本站仅提供公开链接的技术解析，不存储任何视频、图片或用户数据。<br />
+  视频/图片版权归原平台及作者所有，下载内容仅供个人学习收藏，请勿搬运、商用或二次分发。
+</footer>
+<script>
+const $ = (id) => document.getElementById(id);
+const input = $('input'), statusEl = $('status'), resultsEl = $('results');
+const HISTORY_KEY = 'gj-history-v1';
+
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function fmtSize(n) {
+  if (!n) return '';
+  return ' · ' + (n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.round(n / 1024) + ' KB');
+}
+function dlUrl(url, name) {
+  return '/api/download?url=' + encodeURIComponent(url) + '&name=' + encodeURIComponent(name || 'download');
+}
+
+function renderResult(r) {
+  const card = document.createElement('div');
+  card.className = 'card';
+  const nameBase = (r.title || r.platformLabel || 'download').slice(0, 40);
+  let html = '';
+  if (r.cover) html += `<img class="cover" src="${esc(r.cover)}" alt="封面" referrerpolicy="no-referrer" onerror="this.remove()">`;
+  html += '<div class="main">';
+  html += `<span class="tag">${esc(r.platformLabel)}</span>`;
+  html += `<div class="title">${esc(r.title || '（无标题）')}</div>`;
+  const meta = [r.author && '@' + r.author, r.duration].filter(Boolean).join(' · ');
+  if (meta) html += `<div class="meta">${esc(meta)}</div>`;
+  if (r.error) html += `<div class="err">${esc(r.error)}</div>`;
+  html += '<div class="dl">';
+  (r.videos || []).forEach((v, i) => {
+    html += `<a href="${dlUrl(v.url, nameBase)}" download>⬇ 下载视频 ${esc(v.label || '')}${fmtSize(v.size)}</a>`;
+    if (i === 0) html += `<a class="alt" href="${esc(v.url)}" target="_blank" rel="noopener noreferrer">直链打开</a>`;
+  });
+  if (r.cover) html += `<a class="green" href="${dlUrl(r.cover, nameBase + '-封面')}">⬇ 下载封面</a>`;
+  if (r.music && r.music.url) html += `<a class="green" href="${dlUrl(r.music.url, r.music.title || 'music')}">⬇ 背景音乐${r.music.title ? '《' + esc(r.music.title) + '》' : ''}</a>`;
+  html += '</div>';
+  const imgs = (r.images || []).filter((i) => i.url !== r.cover);
+  if (imgs.length) {
+    html += '<div class="thumbs">' + imgs.map((i) =>
+      `<a href="${dlUrl(i.url, nameBase + '-' + (i.label || '图片'))}"><img src="${esc(i.url)}" alt="${esc(i.label || '图片')}" referrerpolicy="no-referrer" loading="lazy"></a>`
+    ).join('') + '</div>';
+    html += `<p class="hint">共 ${imgs.length} 张图片，点图片即可下载原图</p>`;
+  }
+  if (r.notice) html += `<div class="warn">⚠ ${esc(r.notice)}</div>`;
+  html += '</div>';
+  card.innerHTML = html;
+  return card;
+}
+
+function loadHistory() {
+  try { return JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]'); } catch { return []; }
+}
+function saveHistory(entry) {
+  const list = loadHistory().filter((h) => h.url !== entry.url);
+  list.unshift(entry);
+  localStorage.setItem(HISTORY_KEY, JSON.stringify(list.slice(0, 30)));
+  renderHistory();
+}
+function renderHistory() {
+  const list = loadHistory();
+  $('historyBox').hidden = !list.length;
+  $('history').innerHTML = list.map((h, i) =>
+    `<div class="hitem"><span class="tag">${esc(h.platformLabel || '')}</span><span class="t">${esc(h.title || h.url)}</span><button data-i="${i}">重新解析</button></div>`
+  ).join('');
+  $('history').querySelectorAll('button').forEach((b) => {
+    b.onclick = () => { input.value = list[Number(b.dataset.i)].url; parse(false); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+  });
+}
+
+async function parse(batch) {
+  const text = input.value.trim();
+  if (!text) { statusEl.textContent = '先粘贴链接再点解析哦'; input.focus(); return; }
+  const lines = text.split(/\n+/).map((s) => s.trim()).filter(Boolean);
+  if (!batch && lines.length > 1 && lines.filter((l) => /https?:\/\//.test(l)).length > 1) {
+    // 多行多链接自动按批量处理
+    batch = true;
+  }
+  $('btnParse').disabled = $('btnBatch').disabled = true;
+  statusEl.textContent = batch ? '批量解析中，请稍等…' : '解析中，请稍等…';
+  resultsEl.innerHTML = '';
+  try {
+    const resp = await fetch('/api/parse', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(batch ? { urls: lines.slice(0, 20) } : { text }),
+    });
+    const data = await resp.json();
+    if (!data.ok) throw new Error(data.error || '解析失败');
+    let okCount = 0;
+    for (const r of data.results) {
+      resultsEl.appendChild(renderResult(r));
+      if (r.ok) {
+        okCount++;
+        saveHistory({ url: r.sourceUrl, title: r.title, platformLabel: r.platformLabel, at: Date.now() });
+      }
+    }
+    statusEl.textContent = `解析完成：${okCount}/${data.results.length} 条成功`;
+  } catch (e) {
+    statusEl.textContent = '出错了：' + e.message;
+  } finally {
+    $('btnParse').disabled = $('btnBatch').disabled = false;
+  }
+}
+
+$('btnParse').onclick = () => parse(false);
+$('btnBatch').onclick = () => parse(true);
+$('btnClear').onclick = () => { input.value = ''; resultsEl.innerHTML = ''; statusEl.textContent = ''; input.focus(); };
+$('btnPaste').onclick = async () => {
+  try { input.value = await navigator.clipboard.readText(); input.focus(); }
+  catch { statusEl.textContent = '浏览器不让自动粘贴，长按输入框手动粘贴吧'; input.focus(); }
+};
+$('btnClearHistory').onclick = () => { localStorage.removeItem(HISTORY_KEY); renderHistory(); };
+renderHistory();
+</script>
+</body>
+</html>

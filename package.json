@@ -1,0 +1,1 @@
+{"description":"下载工具：粘贴链接解析无水印视频/图片（抖音、B站、快手、小红书、TikTok、微博等）","engines":{"node":">=18"},"name":"gj","private":true,"scripts":{"dev":"node scripts/dev.js","test":"node --test test/*.test.js"},"type":"module","version":"1.0.0"}
