@@ -123,6 +123,10 @@ function renderResult(r) {
   const meta = [r.author && '@' + r.author, r.duration].filter(Boolean).join(' · ');
   if (meta) html += `<div class="meta">${esc(meta)}</div>`;
   if (r.error) html += `<div class="err">${esc(r.error)}</div>`;
+  const previewVid = (r.videos || []).find((v) => !v.audioUrl) || (r.videos || [])[0];
+  if (previewVid) {
+    html += `<video controls playsinline preload="metadata" poster="${esc(r.cover || '')}" src="${esc(previewVid.url)}" style="width:100%;max-height:420px;border-radius:10px;margin-bottom:12px;background:#000"></video>`;
+  }
   html += '<div class="dl">';
   (r.videos || []).forEach((v, i) => {
     if (v.audioUrl) {
@@ -302,7 +306,30 @@ async function doSearch() {
         `<div class="main"><span class="tag">${esc(v.platformLabel)}</span>` +
         `<div class="title">${esc(v.title || '（无标题）')}</div>` +
         `<div class="meta">${esc([v.author && '@' + v.author, v.duration].filter(Boolean).join(' · '))}</div>` +
-        `<div class="dl"><a href="#" data-parse>⬇ 解析下载</a><a class="alt" href="${esc(v.url)}" target="_blank" rel="noopener noreferrer">原视频</a></div></div>`;
+        `<div class="dl"><a href="#" data-preview>▶ 预览播放</a><a href="#" data-parse>⬇ 解析下载</a><a class="alt" href="${esc(v.url)}" target="_blank" rel="noopener noreferrer">原视频</a></div><div data-player></div></div>`;
+      card.querySelector('[data-preview]').onclick = async (e) => {
+        e.preventDefault();
+        const btn = e.currentTarget;
+        const box = card.querySelector('[data-player]');
+        btn.textContent = '⏳ 加载预览…';
+        try {
+          const resp = await fetch('/api/parse', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ text: v.url }),
+          });
+          const data = await resp.json();
+          const r = data.results && data.results[0];
+          const vid = r && (r.videos || []).find((x) => !x.audioUrl) || (r && r.videos && r.videos[0]);
+          if (!vid) throw new Error((r && r.error) || '这个视频预览不了，点解析下载试试');
+          box.innerHTML = `<video controls autoplay playsinline poster="${esc(v.cover || '')}" src="${esc(vid.url)}" style="width:100%;max-height:420px;border-radius:10px;margin-top:12px;background:#000"></video>` +
+            (vid.audioUrl ? '<div class="warn">预览为无声画面，下载版有声音</div>' : '');
+          btn.textContent = '▶ 预览播放';
+        } catch (err) {
+          btn.textContent = '▶ 预览播放';
+          box.innerHTML = `<div class="err">${esc(err.message)}</div>`;
+        }
+      };
       card.querySelector('[data-parse]').onclick = (e) => {
         e.preventDefault();
         input.value = v.url;
