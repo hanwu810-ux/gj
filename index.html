@@ -77,12 +77,17 @@
       <button class="btn-ghost sp" data-p="youtube">YouTube</button>
       <button class="btn-ghost sp" data-p="bilibili">哔哩哔哩</button>
       <button class="btn-ghost sp" data-p="douyin">抖音</button>
+      <button class="btn-ghost sp" data-p="kuaishou">快手</button>
+      <button class="btn-ghost sp" data-p="xiaohongshu">小红书</button>
+      <button class="btn-ghost sp" data-p="tiktok">TikTok</button>
+      <button class="btn-ghost sp" data-p="weibo">微博</button>
+      <button class="btn-ghost sp" data-p="x">X / Twitter</button>
     </div>
     <div class="row">
       <input id="searchInput" type="text" placeholder="搜索视频关键词，如：奔跑吧" style="flex:1;min-width:180px;border:1.5px solid #dfe3e8;border-radius:10px;padding:13px 14px;font-size:16px;outline:none" />
       <button class="btn-parse" id="btnSearch" style="flex:0 0 auto">搜索视频</button>
     </div>
-    <p class="hint">选平台搜视频，点「解析下载」直接拿下载链接。抖音搜索需登录暂不支持，可粘贴链接解析。</p>
+    <p class="hint">选平台搜视频，点「预览播放」先看，点「解析下载」拿下载链接（大小在下载按钮上）。抖音/快手/小红书/TikTok/微博/X 搜索需登录暂不支持，可粘贴链接解析下载。</p>
   </div>
   <p class="status" id="status"></p>
   <div id="results"></div>
@@ -305,7 +310,7 @@ async function doSearch() {
         (v.cover ? `<img class="cover" src="${esc(v.cover)}" alt="封面" referrerpolicy="no-referrer" onerror="this.remove()">` : '') +
         `<div class="main"><span class="tag">${esc(v.platformLabel)}</span>` +
         `<div class="title">${esc(v.title || '（无标题）')}</div>` +
-        `<div class="meta">${esc([v.author && '@' + v.author, v.duration].filter(Boolean).join(' · '))}</div>` +
+        `<div class="meta">${esc([v.author && '@' + v.author, v.duration && '时长 ' + v.duration, v.views].filter(Boolean).join(' · '))}</div>` +
         `<div class="dl"><a href="#" data-preview>▶ 预览播放</a><a href="#" data-parse>⬇ 解析下载</a><a class="alt" href="${esc(v.url)}" target="_blank" rel="noopener noreferrer">原视频</a></div><div data-player></div></div>`;
       card.querySelector('[data-preview]').onclick = async (e) => {
         e.preventDefault();
@@ -322,7 +327,9 @@ async function doSearch() {
           const r = data.results && data.results[0];
           const vid = r && (r.videos || []).find((x) => !x.audioUrl) || (r && r.videos && r.videos[0]);
           if (!vid) throw new Error((r && r.error) || '这个视频预览不了，点解析下载试试');
+          const sizes = (r.videos || []).map((x) => esc(x.label || '') + fmtSize(x.size)).join(' · ');
           box.innerHTML = `<video controls autoplay playsinline poster="${esc(v.cover || '')}" src="${esc(vid.url)}" style="width:100%;max-height:420px;border-radius:10px;margin-top:12px;background:#000"></video>` +
+            (sizes ? `<div class="meta">大小：${sizes}</div>` : '') +
             (vid.audioUrl ? '<div class="warn">预览为无声画面，下载版有声音</div>' : '');
           btn.textContent = '▶ 预览播放';
         } catch (err) {
