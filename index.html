@@ -71,6 +71,19 @@
     </div>
     <p class="hint">使用方法：在抖音/B站等 App 里点「分享 → 复制链接」，回到这里粘贴后点「解析链接」。批量解析可一次粘贴多条（一行一条）。解析结果里的下载按钮会直接保存文件到你的设备。</p>
   </div>
+  <div class="box" style="margin-top:18px">
+    <div class="row" style="margin-top:0" id="searchPlatforms">
+      <button class="btn-ghost sp" data-p="all">全部</button>
+      <button class="btn-ghost sp" data-p="youtube">YouTube</button>
+      <button class="btn-ghost sp" data-p="bilibili">哔哩哔哩</button>
+      <button class="btn-ghost sp" data-p="douyin">抖音</button>
+    </div>
+    <div class="row">
+      <input id="searchInput" type="text" placeholder="搜索视频关键词，如：奔跑吧" style="flex:1;min-width:180px;border:1.5px solid #dfe3e8;border-radius:10px;padding:13px 14px;font-size:16px;outline:none" />
+      <button class="btn-parse" id="btnSearch" style="flex:0 0 auto">搜索视频</button>
+    </div>
+    <p class="hint">选平台搜视频，点「解析下载」直接拿下载链接。抖音搜索需登录暂不支持，可粘贴链接解析。</p>
+  </div>
   <p class="status" id="status"></p>
   <div id="results"></div>
   <div class="history" id="historyBox" hidden>
@@ -256,6 +269,56 @@ $('btnPaste').onclick = async () => {
 };
 $('btnClearHistory').onclick = () => { localStorage.removeItem(HISTORY_KEY); renderHistory(); };
 renderHistory();
+
+let searchPlatform = 'all';
+function paintSearchPlatforms() {
+  document.querySelectorAll('#searchPlatforms .sp').forEach((b) => {
+    const on = b.dataset.p === searchPlatform;
+    b.style.background = on ? '#2f7bff' : '#eef1f4';
+    b.style.color = on ? '#fff' : '#444';
+  });
+}
+document.querySelectorAll('#searchPlatforms .sp').forEach((b) => {
+  b.onclick = () => { searchPlatform = b.dataset.p; paintSearchPlatforms(); };
+});
+paintSearchPlatforms();
+
+async function doSearch() {
+  const q = $('searchInput').value.trim();
+  if (!q) { statusEl.textContent = '先输入搜索关键词'; return; }
+  $('btnSearch').disabled = true;
+  statusEl.textContent = '搜索中…';
+  resultsEl.innerHTML = '';
+  try {
+    const resp = await fetch('/api/search?platform=' + searchPlatform + '&q=' + encodeURIComponent(q));
+    const data = await resp.json();
+    if (!data.ok) throw new Error(data.error || '搜索失败');
+    statusEl.textContent = `找到 ${data.count} 个视频，点「解析下载」拿下载链接`;
+    for (const v of data.results) {
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.innerHTML =
+        (v.cover ? `<img class="cover" src="${esc(v.cover)}" alt="封面" referrerpolicy="no-referrer" onerror="this.remove()">` : '') +
+        `<div class="main"><span class="tag">${esc(v.platformLabel)}</span>` +
+        `<div class="title">${esc(v.title || '（无标题）')}</div>` +
+        `<div class="meta">${esc([v.author && '@' + v.author, v.duration].filter(Boolean).join(' · '))}</div>` +
+        `<div class="dl"><a href="#" data-parse>⬇ 解析下载</a><a class="alt" href="${esc(v.url)}" target="_blank" rel="noopener noreferrer">原视频</a></div></div>`;
+      card.querySelector('[data-parse]').onclick = (e) => {
+        e.preventDefault();
+        input.value = v.url;
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        parse(false);
+      };
+      resultsEl.appendChild(card);
+    }
+  } catch (e) {
+    statusEl.textContent = '出错了：' + e.message;
+  } finally {
+    $('btnSearch').disabled = false;
+  }
+}
+$('btnSearch').onclick = doSearch;
+$('searchInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') doSearch(); });
 </script>
 </body>
 </html>
