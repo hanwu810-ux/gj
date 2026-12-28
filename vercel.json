@@ -1,1 +1,29 @@
-{"$schema":"https://openapi.vercel.sh/vercel.json","functions":{"api/download.js":{"maxDuration":60},"api/parse.js":{"maxDuration":60}},"headers":[{"headers":[{"key":"X-Content-Type-Options","value":"nosniff"},{"key":"Referrer-Policy","value":"strict-origin-when-cross-origin"}],"source":"/(.*)"}]}
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "api/download.js": {
+      "maxDuration": 60
+    },
+    "api/parse.js": {
+      "maxDuration": 60
+    }
+  },
+  "headers": [
+    {
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        }
+      ],
+      "source": "/(.*)"
+    }
+  ],
+  "regions": [
+    "sin1"
+  ]
+}
