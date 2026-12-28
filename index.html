@@ -4,8 +4,13 @@
 <meta charset="utf-8" />
 <meta name="mnd-ver" content="0uvui2mvdvmpelnmagddw" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>下载工具 - 无水印视频解析下载</title>
-<meta name="description" content="粘贴抖音、B站、快手、小红书、TikTok、微博等链接，解析无水印视频、图片、封面和背景音乐，免费下载。" />
+<title>下载工具 - 无水印视频解析下载 | 抖音/B站/YouTube视频下载</title>
+<meta name="description" content="免费无水印视频下载工具：粘贴抖音、B站、快手、小红书、TikTok、YouTube、微博、X链接，解析下载无水印视频、图片、封面和背景音乐；还能按关键词搜索YouTube和B站视频预览下载，无需登录。" />
+<meta name="keywords" content="视频下载,无水印下载,抖音下载,B站下载,YouTube下载,TikTok下载,快手下载,小红书下载" />
+<meta property="og:title" content="下载工具 - 无水印视频解析下载" />
+<meta property="og:description" content="粘贴链接解析无水印视频/图片，搜索预览下载，免费无需登录" />
+<meta property="og:url" content="https://gj.gcjc.me" />
+<meta property="og:type" content="website" />
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; background: #f5f6f8; color: #222; }
@@ -357,6 +362,24 @@ async function doSearch() {
 }
 $('btnSearch').onclick = doSearch;
 $('searchInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') doSearch(); });
+</script>
+<div id="csBtn" style="position:fixed;right:18px;bottom:18px;background:#2f7bff;color:#fff;border-radius:999px;padding:13px 20px;font-size:15px;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.2);z-index:999">💬 联系客服</div>
+<div id="csPanel" style="display:none;position:fixed;right:18px;bottom:76px;width:min(340px,calc(100vw - 36px));background:#fff;border-radius:14px;box-shadow:0 10px 36px rgba(0,0,0,.22);z-index:999;padding:18px;font-size:14px;line-height:1.7">
+  <div style="font-weight:700;font-size:16px;margin-bottom:8px">客服韩蕊狗子 🐶</div>
+  <div id="csMsg" style="background:#f0f5ff;border-radius:10px;padding:10px 12px;margin-bottom:12px">你好！下载遇到问题先点下面常见问题，解决不了直接联系我，我看到马上处理。</div>
+  <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px">
+    <button class="csQ" data-a="把视频分享链接整段粘贴到上方输入框，点「解析链接」即可。抖音/B站/快手/小红书/TikTok/YouTube/微博/X都支持，私密或需登录的视频解析不了。" style="background:#eef1f4;color:#333;padding:7px 12px;font-size:13px">怎么下载？</button>
+    <button class="csQ" data-a="部分YouTube长视频会被平台机器人检查拦截，暂时下不了；普通视频正常。换个清晰度或稍后再试。" style="background:#eef1f4;color:#333;padding:7px 12px;font-size:13px">解析失败</button>
+    <button class="csQ" data-a="选1080P/720P有声音版，下载时会在浏览器里自动合并声音，稍等进度完成即可，不要关页面。" style="background:#eef1f4;color:#333;padding:7px 12px;font-size:13px">下载没声音</button>
+    <button class="csQ" data-a="在搜索区选平台输入关键词，YouTube和B站可直接搜；抖音等平台搜索需登录，请粘贴链接解析。" style="background:#eef1f4;color:#333;padding:7px 12px;font-size:13px">怎么搜索？</button>
+  </div>
+  <a id="csTg" href="https://t.me/hanruigj" target="_blank" rel="noopener" style="display:block;text-align:center;background:#229ed9;color:#fff;text-decoration:none;border-radius:10px;padding:11px;margin-bottom:8px">Telegram 联系客服</a>
+  <a href="mailto:hanwu810@gmail.com?subject=gj.gcjc.me%20客服" style="display:block;text-align:center;background:#eef1f4;color:#333;text-decoration:none;border-radius:10px;padding:11px">邮件联系</a>
+</div>
+<script>
+const csBtn=document.getElementById('csBtn'),csPanel=document.getElementById('csPanel');
+csBtn.onclick=()=>{csPanel.style.display=csPanel.style.display==='none'?'block':'none';};
+document.querySelectorAll('.csQ').forEach(b=>b.onclick=()=>{document.getElementById('csMsg').textContent=b.dataset.a;});
 </script>
 </body>
 </html>
