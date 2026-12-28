@@ -5,7 +5,7 @@ import { Readable } from 'node:stream';
 import { UA_DESKTOP, assertPublicUrl } from '../lib/util.js';
 
 function refererFor(host) {
-  if (/bilibili|bilivideo|hdslb/i.test(host)) return 'https://www.bilibili.com/';
+  if (/bilibili|bilivideo|hdslb|akamaized|upos/i.test(host)) return 'https://www.bilibili.com/';
   if (/douyin|byteimg|snssdk|ixigua/i.test(host)) return 'https://www.douyin.com/';
   if (/xiaohongshu|xhscdn/i.test(host)) return 'https://www.xiaohongshu.com/';
   if (/kuaishou|gifshow/i.test(host)) return 'https://www.kuaishou.com/';
@@ -44,11 +44,13 @@ export default async function handler(req, res) {
         ...(refererFor(parsed.hostname) ? { Referer: refererFor(parsed.hostname) } : {}),
       },
     });
+    clearTimeout(timer);
     if (!upstream.ok || !upstream.body) {
       return res.status(502).json({ ok: false, error: `源站返回 HTTP ${upstream.status}，直链可能已过期，请重新解析` });
     }
     const type = upstream.headers.get('content-type') || 'application/octet-stream';
-    const ext = /video|mp4/i.test(type) ? 'mp4' : /audio|mpeg/i.test(type) ? 'mp3' : /png/i.test(type) ? 'png' : /webp/i.test(type) ? 'webp' : 'jpg';
+    const pathExt = (parsed.pathname.match(/\.(mp4|m4a|mp3|png|jpg|jpeg|webp)$/i) || [])[1];
+    const ext = pathExt || (/video|mp4/i.test(type) ? 'mp4' : /audio|mpeg/i.test(type) ? 'mp3' : /png/i.test(type) ? 'png' : /webp/i.test(type) ? 'webp' : 'jpg');
     const filename = safeFilename(u.searchParams.get('name'), ext);
     res.setHeader('Content-Type', type);
     res.setHeader('Content-Disposition', `attachment; filename*=UTF-8''${encodeURIComponent(filename)}`);
