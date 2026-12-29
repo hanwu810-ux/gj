@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://gj.gcjc.me/sitemap.xml
