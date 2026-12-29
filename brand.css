@@ -1,0 +1,17 @@
+/* 净影品牌层：动态 logo + 顶部导航（不影响原下载/搜索/广告/客服样式） */
+.jy-nav{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:880px;margin:0 auto;padding:14px 16px 0;flex-wrap:wrap}
+.jy-brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:#12233f;font-weight:800;font-size:22px;letter-spacing:3px}
+.jy-brand small{display:block;font-size:11px;font-weight:500;letter-spacing:1px;color:#7a8799}
+.jy-links{display:flex;gap:6px;flex-wrap:wrap}
+.jy-links a{text-decoration:none;color:#335;font-size:14px;padding:7px 12px;border-radius:999px;background:#fff;border:1px solid #e3e6ea}
+.jy-links a:hover{border-color:#2f7bff;color:#2f7bff}
+.jy-links a.jy-cta{background:#2f7bff;color:#fff;border-color:#2f7bff}
+.jy-logo{width:44px;height:44px;flex-shrink:0}
+.jy-logo .jy-ring{transform-origin:32px 32px;animation:jy-spin 9s linear infinite}
+.jy-logo .jy-play{transform-origin:32px 32px;animation:jy-pulse 2.4s ease-in-out infinite}
+.jy-logo .jy-spark{animation:jy-twinkle 1.8s ease-in-out infinite}
+.jy-logo .jy-spark2{animation:jy-twinkle 1.8s ease-in-out .6s infinite}
+@keyframes jy-spin{to{transform:rotate(360deg)}}
+@keyframes jy-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
+@keyframes jy-twinkle{0%,100%{opacity:.25}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.jy-logo *{animation:none!important}}

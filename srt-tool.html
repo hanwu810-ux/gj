@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>SRT字幕格式化工具 - 重新编号/时间偏移/去标签 | 净影</title>
+<meta name="description" content="免费在线SRT字幕工具：粘贴字幕一键重新编号、整体时间提前或延后、去除HTML标签，纯浏览器处理不上传，格式化后直接下载SRT文件。" />
+<link rel="canonical" href="https://gj.gcjc.me/srt-tool.html" />
+<meta property="og:title" content="SRT字幕格式化工具 - 净影" />
+<meta property="og:description" content="重新编号、时间偏移、去标签，纯前端免费处理。" />
+<meta property="og:url" content="https://gj.gcjc.me/srt-tool.html" />
+<meta property="og:type" content="website" />
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<link rel="stylesheet" href="/brand.css" />
+<style>
+*{box-sizing:border-box;margin:0;padding:0}body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#f5f6f8;color:#222}
+.wrap{max-width:880px;margin:0 auto;padding:28px 16px 60px}h1{font-size:28px;text-align:center}
+.sub{text-align:center;color:#666;margin:10px 0 22px;line-height:1.8}
+.box{background:#fff;border-radius:14px;padding:20px;box-shadow:0 4px 24px rgba(0,0,0,.06)}
+textarea{width:100%;min-height:180px;border:1.5px solid #dfe3e8;border-radius:10px;padding:14px;font-size:14px;font-family:ui-monospace,Menlo,Consolas,monospace;resize:vertical;outline:none}
+textarea:focus{border-color:#2f7bff}
+.row{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;align-items:center}
+button{border:0;border-radius:10px;padding:12px 22px;font-size:15px;cursor:pointer;color:#fff;background:#2f7bff}
+button.alt{background:#eef1f4;color:#444}button.green{background:#22a06b}
+input[type=number]{width:110px;border:1.5px solid #dfe3e8;border-radius:10px;padding:11px;font-size:15px;outline:none}
+.hint{color:#888;font-size:13px;margin-top:12px;line-height:1.8}.status{text-align:center;color:#666;margin-top:16px;min-height:22px}
+.links{text-align:center;margin-top:26px;font-size:14px;line-height:2}.links a{color:#2f7bff}
+footer{text-align:center;color:#999;font-size:13px;line-height:1.9;padding:0 16px 40px}
+</style>
+</head>
+<body>
+<nav class="jy-nav">
+  <a class="jy-brand" href="/"><svg class="jy-logo" viewBox="0 0 64 64" aria-hidden="true"><rect x="2" y="2" width="60" height="60" rx="15" fill="#12233f"/><g class="jy-ring"><circle cx="32" cy="32" r="19" fill="none" stroke="#2f7bff" stroke-width="4" stroke-dasharray="88 32" stroke-linecap="round"/></g><path class="jy-play" d="M27 23 L44 32 L27 41 Z" fill="#fff"/><circle class="jy-spark" cx="50" cy="13" r="2.4" fill="#22a06b"/><circle class="jy-spark2" cx="13" cy="51" r="2" fill="#2f7bff"/></svg><span>净影<small>JINGYING · 工具与数字产品</small></span></a>
+  <div class="jy-links"><a href="/">视频下载</a><a href="/srt-tool.html">SRT字幕工具</a><a href="/prompt-tool.html">提示词生成器</a><a class="jy-cta" href="/shop.html">净影小店</a></div>
+</nav>
+<div class="wrap">
+  <h1>SRT 字幕格式化</h1>
+  <p class="sub">字幕对不上、编号乱了、带一堆标签？粘贴进来一键修好。<br />纯浏览器处理，不上传你的文件。</p>
+  <div class="box">
+    <textarea id="input" placeholder="把 SRT 字幕内容粘贴到这里…&#10;&#10;1&#10;00:00:01,000 --&gt; 00:00:03,500&#10;第一句字幕"></textarea>
+    <div class="row">
+      <label style="font-size:14px;color:#555">时间偏移（秒，正数延后）：<input type="number" id="shift" value="0" step="0.1" /></label>
+      <label style="font-size:14px;color:#555"><input type="checkbox" id="strip" checked /> 去除 HTML 标签</label>
+    </div>
+    <div class="row">
+      <button id="btnFormat">格式化</button>
+      <button class="green" id="btnDownload">下载 SRT</button>
+      <button class="alt" id="btnSample">填入示例</button>
+      <button class="alt" id="btnClear">清空</button>
+    </div>
+    <p class="hint">格式化会重新编号、统一时间格式（HH:MM:SS,mmm）、去掉多余空行。时间偏移适合字幕整体快了或慢了几秒的情况，偏移后小于 0 的时间会钳到 0。</p>
+  </div>
+  <p class="status" id="status"></p>
+  <div class="links">
+    需要人工做字幕？看 <a href="/shop.html">净影小店字幕服务</a><br />
+    <a href="/">视频下载</a> · <a href="/prompt-tool.html">提示词生成器</a> · <a href="/shop.html">净影小店</a>
+  </div>
+</div>
+<footer>净影 gj.gcjc.me · 免费工具，数据只在你的浏览器里处理</footer>
+<script>
+const $ = (id) => document.getElementById(id);
+function parseTime(s) {
+  const m = s.trim().match(/(\d+):(\d{1,2}):(\d{1,2})[,.](\d{1,3})/);
+  if (!m) return null;
+  return ((+m[1]) * 3600 + (+m[2]) * 60 + (+m[3])) * 1000 + (+m[4].padEnd(3, '0'));
+}
+function fmtTime(ms) {
+  ms = Math.max(0, Math.round(ms));
+  const h = Math.floor(ms / 3600000), mi = Math.floor(ms % 3600000 / 60000),
+        se = Math.floor(ms % 60000 / 1000), mmm = ms % 1000;
+  const p = (n, l) => String(n).padStart(l, '0');
+  return p(h, 2) + ':' + p(mi, 2) + ':' + p(se, 2) + ',' + p(mmm, 3);
+}
+function formatSrt(text, shiftSec, stripTags) {
+  const blocks = text.replace(/\r\n?/g, '\n').split(/\n{2,}/);
+  const out = [];
+  for (const block of blocks) {
+    const lines = block.split('\n').filter((l) => l.trim() !== '');
+    const timeIdx = lines.findIndex((l) => l.includes('-->'));
+    if (timeIdx < 0) continue;
+    const parts = lines[timeIdx].split('-->');
+    const start = parseTime(parts[0]), end = parseTime(parts[1] || '');
+    if (start === null || end === null) continue;
+    let body = lines.slice(timeIdx + 1).join('\n').trim();
+    if (stripTags) body = body.replace(/<[^>]+>/g, '');
+    if (!body) continue;
+    const shiftMs = shiftSec * 1000;
+    out.push((out.length + 1) + '\n' + fmtTime(start + shiftMs) + ' --> ' + fmtTime(end + shiftMs) + '\n' + body);
+  }
+  return { text: out.join('\n\n') + (out.length ? '\n' : ''), count: out.length };
+}
+function run() {
+  const raw = $('input').value;
+  if (!raw.trim()) { $('status').textContent = '先粘贴字幕内容'; return null; }
+  const r = formatSrt(raw, parseFloat($('shift').value) || 0, $('strip').checked);
+  if (!r.count) { $('status').textContent = '没识别到字幕条目，检查是不是 SRT 格式'; return null; }
+  $('input').value = r.text;
+  $('status').textContent = '格式化完成：共 ' + r.count + ' 条字幕';
+  return r;
+}
+$('btnFormat').onclick = run;
+$('btnDownload').onclick = () => {
+  const r = run();
+  if (!r) return;
+  const blob = new Blob(['\ufeff' + r.text], { type: 'text/plain;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'subtitles.srt';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+};
+$('btnSample').onclick = () => {
+  $('input').value = '7\n0:00:01.000 --> 0:00:03.500\n<i>第一句字幕</i>\n\n9\n00:00:04,000 --> 00:00:06,200\n第二句，编号是乱的\n';
+  $('status').textContent = '示例已填入，点格式化试试';
+};
+$('btnClear').onclick = () => { $('input').value = ''; $('status').textContent = ''; };
+</script>
+</body>
+</html>

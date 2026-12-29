@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>AI提示词生成器 - 文案/短视频脚本/办公提示词模板 | 净影</title>
+<meta name="description" content="免费AI提示词生成器：选场景、填主题，一键生成可复制的提示词，适用于短视频钩子文案、产品文案、查资料与办公交付，纯前端不上传。" />
+<link rel="canonical" href="https://gj.gcjc.me/prompt-tool.html" />
+<meta property="og:title" content="AI提示词生成器 - 净影" />
+<meta property="og:description" content="选场景填主题，一键生成可复制提示词。" />
+<meta property="og:url" content="https://gj.gcjc.me/prompt-tool.html" />
+<meta property="og:type" content="website" />
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<link rel="stylesheet" href="/brand.css" />
+<style>
+*{box-sizing:border-box;margin:0;padding:0}body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#f5f6f8;color:#222}
+.wrap{max-width:880px;margin:0 auto;padding:28px 16px 60px}h1{font-size:28px;text-align:center}
+.sub{text-align:center;color:#666;margin:10px 0 22px;line-height:1.8}
+.box{background:#fff;border-radius:14px;padding:20px;box-shadow:0 4px 24px rgba(0,0,0,.06)}
+label{display:block;font-size:14px;color:#555;margin:14px 0 6px}label:first-child{margin-top:0}
+select,input[type=text]{width:100%;border:1.5px solid #dfe3e8;border-radius:10px;padding:12px 14px;font-size:15px;outline:none;background:#fff}
+textarea{width:100%;min-height:170px;border:1.5px solid #dfe3e8;border-radius:10px;padding:14px;font-size:14px;line-height:1.7;resize:vertical;outline:none;margin-top:16px}
+.row{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+button{border:0;border-radius:10px;padding:12px 22px;font-size:15px;cursor:pointer;color:#fff;background:#2f7bff}
+button.green{background:#22a06b}button.alt{background:#eef1f4;color:#444}
+.hint{color:#888;font-size:13px;margin-top:12px;line-height:1.8}.status{text-align:center;color:#666;margin-top:16px;min-height:22px}
+.links{text-align:center;margin-top:26px;font-size:14px;line-height:2}.links a{color:#2f7bff}
+footer{text-align:center;color:#999;font-size:13px;line-height:1.9;padding:0 16px 40px}
+</style>
+</head>
+<body>
+<nav class="jy-nav">
+  <a class="jy-brand" href="/"><svg class="jy-logo" viewBox="0 0 64 64" aria-hidden="true"><rect x="2" y="2" width="60" height="60" rx="15" fill="#12233f"/><g class="jy-ring"><circle cx="32" cy="32" r="19" fill="none" stroke="#2f7bff" stroke-width="4" stroke-dasharray="88 32" stroke-linecap="round"/></g><path class="jy-play" d="M27 23 L44 32 L27 41 Z" fill="#fff"/><circle class="jy-spark" cx="50" cy="13" r="2.4" fill="#22a06b"/><circle class="jy-spark2" cx="13" cy="51" r="2" fill="#2f7bff"/></svg><span>净影<small>JINGYING · 工具与数字产品</small></span></a>
+  <div class="jy-links"><a href="/">视频下载</a><a href="/srt-tool.html">SRT字幕工具</a><a href="/prompt-tool.html">提示词生成器</a><a class="jy-cta" href="/shop.html">净影小店</a></div>
+</nav>
+<div class="wrap">
+  <h1>AI 提示词生成器</h1>
+  <p class="sub">提示词写不好，AI 再强也白搭。选场景、填主题，生成一条能直接用的。</p>
+  <div class="box">
+    <label for="scene">使用场景</label>
+    <select id="scene">
+      <option value="hook">短视频钩子文案</option>
+      <option value="copy">产品/带货文案</option>
+      <option value="research">查资料做调研</option>
+      <option value="office">办公交付（文档/汇报）</option>
+    </select>
+    <label for="topic">主题 / 产品 / 任务</label>
+    <input type="text" id="topic" placeholder="如：免费视频下载工具" />
+    <label for="audience">目标人群（可空）</label>
+    <input type="text" id="audience" placeholder="如：经常存视频的普通用户" />
+    <label for="tone">语气风格</label>
+    <select id="tone">
+      <option>口语化、直接</option>
+      <option>专业、可信</option>
+      <option>幽默、有梗</option>
+      <option>简洁、干练</option>
+    </select>
+    <textarea id="output" readonly placeholder="生成的提示词会出现在这里，复制到任意 AI 对话里使用"></textarea>
+    <div class="row">
+      <button id="btnGen">生成提示词</button>
+      <button class="green" id="btnCopy">复制</button>
+      <button class="alt" id="btnClear">清空</button>
+    </div>
+    <p class="hint">生成结果是模板拼装，记得把里面的具体信息换成你的真实情况；不要让 AI 编造销量、评价和收益数字。</p>
+  </div>
+  <p class="status" id="status"></p>
+  <div class="links">
+    想要成套模板？看 <a href="/shop.html">净影小店 AI 提示词实战包</a><br />
+    <a href="/">视频下载</a> · <a href="/srt-tool.html">SRT字幕工具</a> · <a href="/shop.html">净影小店</a>
+  </div>
+</div>
+<footer>净影 gj.gcjc.me · 免费工具，输入内容不上传</footer>
+<script>
+const $ = (id) => document.getElementById(id);
+const TEMPLATES = {
+  hook: (t, a, tone) => '你是一名短视频编导。围绕「' + t + '」写 5 条前三秒钩子开场，分别用对立、反差、悬念、数字结果、痛点提问五种手法。目标人群：' + a + '。语气：' + tone + '。要求：每条不超过 25 字，不夸大效果、不编造数字，钩子之后各补一句承接话术，并给出对应的标题和封面大字（不超过 8 字）。',
+  copy: (t, a, tone) => '你是一名产品文案。针对「' + t + '」写一版销售文案：先用一句话点出用户痛点，再列 3 个真实卖点（每个卖点配一个使用场景），最后给明确的行动号召。目标人群：' + a + '。语气：' + tone + '。要求：不编造销量、评价、折扣和功效，价格与限制条件写清楚，全文不超过 300 字。',
+  research: (t, a, tone) => '你是一名调研助手。帮我查清「' + t + '」：1）它是什么、解决什么问题；2）主流方案各有什么限制（费用、地区、门槛）；3）适合' + a + '的方案排序及理由。要求：每条结论标注来源或说明是推测，不确定的写「待核实」，不要把广告话术当事实。语气：' + tone + '。',
+  office: (t, a, tone) => '你是一名办公交付助手。任务：「' + t + '」。交付对象：' + a + '。要求：先给结论，再给依据和下一步动作；结构用标题加短句，不堆空话；涉及数字必须注明来源或计算方式；最后列出待确认事项。语气：' + tone + '。',
+};
+function generate() {
+  const topic = $('topic').value.trim();
+  if (!topic) { $('status').textContent = '先填主题再生成'; $('topic').focus(); return; }
+  const audience = $('audience').value.trim() || '普通用户';
+  $('output').value = TEMPLATES[$('scene').value](topic, audience, $('tone').value);
+  $('status').textContent = '已生成，复制到 AI 对话里就能用';
+}
+$('btnGen').onclick = generate;
+$('btnCopy').onclick = async () => {
+  if (!$('output').value) { generate(); if (!$('output').value) return; }
+  try { await navigator.clipboard.writeText($('output').value); $('status').textContent = '已复制'; }
+  catch { $('output').select(); $('status').textContent = '已选中，长按或 Ctrl+C 复制'; }
+};
+$('btnClear').onclick = () => { $('topic').value = ''; $('audience').value = ''; $('output').value = ''; $('status').textContent = ''; };
+</script>
+</body>
+</html>
