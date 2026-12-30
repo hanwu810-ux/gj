@@ -149,7 +149,7 @@ function renderResult(r) {
   html += `<div class="title">${esc(r.title || '（无标题）')}</div>`;
   const meta = [r.author && '@' + r.author, r.duration].filter(Boolean).join(' · ');
   if (meta) html += `<div class="meta">${esc(meta)}</div>`;
-  if (r.error) html += `<div class="err">${esc(r.error)}</div>`;
+  if (r.error) html += `<div class="err">${esc(r.error)}</div><div class="dl"><a href="${esc(r.sourceUrl||'#')}" target="_blank" rel="noopener noreferrer">🔐 去${esc(r.platformLabel)}登录打开原视频</a></div><p class="hint">登录你自己的账号打开后，复制分享链接粘贴回来重新解析；我们不收集你的账号密码。</p>`;
   const previewVid = (r.videos || []).find((v) => !v.audioUrl) || (r.videos || [])[0];
   if (previewVid) {
     html += `<video controls playsinline preload="metadata" poster="${esc(r.cover || '')}" src="${esc(previewVid.url)}" style="width:100%;max-height:420px;border-radius:10px;margin-bottom:12px;background:#000"></video>`;
