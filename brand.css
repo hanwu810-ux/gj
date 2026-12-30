@@ -15,3 +15,5 @@
 @keyframes jy-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
 @keyframes jy-twinkle{0%,100%{opacity:.25}50%{opacity:1}}
 @media (prefers-reduced-motion:reduce){.jy-logo *{animation:none!important}}
+.jy-links .jy-lang{font:inherit;font-size:14px;padding:7px 12px;border-radius:999px;background:#12233f;color:#fff;border:1px solid #12233f;cursor:pointer}
+.jy-links .jy-lang:hover{background:#2f7bff;border-color:#2f7bff}

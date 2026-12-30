@@ -122,10 +122,43 @@
   净影仅提供公开链接的技术解析，不存储任何视频、图片或用户数据。<br />
   视频/图片版权归原平台及作者所有，下载内容仅供个人学习收藏，请勿搬运、商用或二次分发。
 </footer>
+<script src="/i18n.js"></script>
 <script>
 const $ = (id) => document.getElementById(id);
 const input = $('input'), statusEl = $('status'), resultsEl = $('results');
 const HISTORY_KEY = 'gj-history-v1';
+const PLAT_EN = { '抖音':'Douyin','哔哩哔哩':'Bilibili','快手':'Kuaishou','小红书':'Xiaohongshu','微博':'Weibo','通用链接':'Link' };
+const plat = (x) => (JY.lang === 'en' ? (PLAT_EN[x] || x || '') : (x || ''));
+function trApi(x) {
+  if (!x || JY.lang !== 'en') return x || '';
+  const exact = {
+    '解析到了作品信息，但没有可下载的视频/图片地址（可能已被删除或设为私密）':'Found the post, but no downloadable video/photo URL (it may be deleted or private).',
+    '没能从链接里识别出抖音作品 ID，请粘贴完整的分享链接':'Could not find a Douyin post ID in that link — paste the full share link.',
+    '抖音解析失败：作品可能已删除、设为私密，或平台临时风控，稍后再试':'Douyin parsing failed: the post may be deleted, private, or temporarily rate-limited. Try again later.',
+    '没能识别出 BV 号，请粘贴完整的 B站视频链接':'Could not find a BV id — paste the full Bilibili video link.',
+    'B站没有返回可下载地址（可能是番剧/付费/地区限制内容）':'Bilibili returned no downloadable URL (possibly premium, paid or region-locked content).',
+    'B站直链有防盗链，请用本站下载按钮保存，不要直接复制直链到浏览器打开':'Bilibili direct links are hotlink-protected — use the download buttons here instead of opening the raw link.',
+    '没能识别出 YouTube 视频 ID，请粘贴完整链接':'Could not find a YouTube video ID — paste the full link.',
+    '高清版点下载后会在浏览器里自动合并声音，稍等一下别关页面；直链几小时后过期，过期重新解析即可':'HD downloads merge audio in your browser — wait a moment and keep the page open. Direct links expire after a few hours; just parse again.',
+    '图文笔记已解析全部图片；若是视频笔记没出视频，多半是平台风控，稍后再试':'All photos in this note were parsed. If it is a video note with no video, the platform is likely rate-limiting — try again later.',
+    '平台搜索需登录，点原视频跳转':'Search on this platform needs login — tap Original to jump there',
+    '无水印视频':'No-watermark video','无水印':'No watermark','有声音':'with audio','视频':'Video','封面图':'Cover','视频流(m3u8)':'Video stream (m3u8)'
+  };
+  if (exact[x]) return exact[x];
+  let out = String(x);
+  out = out.replace(/^去(.+?)搜「(.*)」→ 找到视频复制链接粘贴回来下载$/, (m, pf, kw) => 'Search “' + kw + '” on ' + plat(pf) + ' → copy a video link and paste it back here');
+  out = out.replace(/^(.+?)解析失败：没提取到公开的视频\/图片地址（可能需要登录、已删除或平台风控）$/, (m, pf) => plat(pf) + ' parsing failed: no public video/photo URL found (login may be required, or it was deleted / rate-limited).');
+  out = out.replace(/^打开链接失败（HTTP (\d+)），可能需要登录或已被删除$/, 'Failed to open the link (HTTP $1) — login may be required, or it was deleted.');
+  out = out.replace(/^B站接口返回异常：/, 'Bilibili API error: ');
+  out = out.replace(/^YouTube 无法解析：/, 'YouTube could not be parsed: ');
+  out = out.replace(/^YouTube 暂时解析不出直链（可能需登录\/年龄限制\/地区限制），只能提供标题封面$/, 'YouTube direct links are unavailable right now (login / age / region limits) — title and cover only.');
+  out = out.replace(/^解析出错：请求超时，稍后再试$/, 'Parsing error: request timed out, try again later.');
+  out = out.replace(/^解析出错：/, 'Parsing error: ');
+  out = out.replace(/^该视频共 (\d+) P，当前解析第 (\d+) P（链接加 \?p=N 可换分P）$/, 'This video has $1 parts; showing part $2 (add ?p=N to the link to switch).');
+  out = out.replace(/([\d.]+)万/g, (m, n) => Math.round(parseFloat(n) * 10) + 'k');
+  out = out.replace(/图片 (\d+)/g, 'Photo $1').replace(/无水印/g, 'no watermark').replace(/有声音/g, 'with audio').replace(/播放/g, ' views');
+  return out;
+}
 
 function esc(s) {
   return String(s ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -143,13 +176,13 @@ function renderResult(r) {
   card.className = 'card';
   const nameBase = (r.title || r.platformLabel || 'download').slice(0, 40);
   let html = '';
-  if (r.cover) html += `<img class="cover" src="${esc(r.cover)}" alt="封面" referrerpolicy="no-referrer" onerror="this.remove()">`;
+  if (r.cover) html += `<img class="cover" src="${esc(r.cover)}" alt="${JY.t('封面','Cover')}" referrerpolicy="no-referrer" onerror="this.remove()">`;
   html += '<div class="main">';
-  html += `<span class="tag">${esc(r.platformLabel)}</span>`;
-  html += `<div class="title">${esc(r.title || '（无标题）')}</div>`;
+  html += `<span class="tag">${esc(plat(r.platformLabel))}</span>`;
+  html += `<div class="title">${esc(r.title || JY.t('（无标题）','(Untitled)'))}</div>`;
   const meta = [r.author && '@' + r.author, r.duration].filter(Boolean).join(' · ');
   if (meta) html += `<div class="meta">${esc(meta)}</div>`;
-  if (r.error) html += `<div class="err">${esc(r.error)}</div><div class="dl"><a href="${esc(r.sourceUrl||'#')}" target="_blank" rel="noopener noreferrer">🔐 去${esc(r.platformLabel)}登录打开原视频</a></div><p class="hint">登录你自己的账号打开后，复制分享链接粘贴回来重新解析；我们不收集你的账号密码。</p>`;
+  if (r.error) html += `<div class="err">${esc(trApi(r.error))}</div><div class="dl"><a href="${esc(r.sourceUrl||'#')}" target="_blank" rel="noopener noreferrer">${JY.t('🔐 去' + esc(r.platformLabel) + '登录打开原视频', '🔐 Log in on ' + esc(plat(r.platformLabel)) + ' to open the original')}</a></div><p class="hint">${JY.t('登录你自己的账号打开后，复制分享链接粘贴回来重新解析；我们不收集你的账号密码。','Log in with your own account, open it, copy the share link and paste it back here to parse again. We never collect your password.')}</p>`;
   const previewVid = (r.videos || []).find((v) => !v.audioUrl) || (r.videos || [])[0];
   if (previewVid) {
     html += `<video controls playsinline preload="metadata" poster="${esc(r.cover || '')}" src="${esc(previewVid.url)}" style="width:100%;max-height:420px;border-radius:10px;margin-bottom:12px;background:#000"></video>`;
@@ -157,23 +190,23 @@ function renderResult(r) {
   html += '<div class="dl">';
   (r.videos || []).forEach((v, i) => {
     if (v.audioUrl) {
-      html += `<a href="#" data-merge="${i}">⬇ 下载视频 ${esc(v.label || '')}${fmtSize(v.size)}</a>`;
+      html += `<a href="#" data-merge="${i}">⬇ ${JY.t('下载视频','Download Video')} ${esc(trApi(v.label || ''))}${fmtSize(v.size)}</a>`;
     } else {
-      html += `<a href="${dlUrl(v.url, nameBase)}" download>⬇ 下载视频 ${esc(v.label || '')}${fmtSize(v.size)}</a>`;
+      html += `<a href="${dlUrl(v.url, nameBase)}" download>⬇ ${JY.t('下载视频','Download Video')} ${esc(trApi(v.label || ''))}${fmtSize(v.size)}</a>`;
     }
-    if (i === 0 && !v.audioUrl) html += `<a class="alt" href="${esc(v.url)}" target="_blank" rel="noopener noreferrer">直链打开</a>`;
+    if (i === 0 && !v.audioUrl) html += `<a class="alt" href="${esc(v.url)}" target="_blank" rel="noopener noreferrer">${JY.t('直链打开','Direct Link')}</a>`;
   });
-  if (r.cover) html += `<a class="green" href="${dlUrl(r.cover, nameBase + '-封面')}">⬇ 下载封面</a>`;
-  if (r.music && r.music.url) html += `<a class="green" href="${dlUrl(r.music.url, r.music.title || 'music')}">⬇ 背景音乐${r.music.title ? '《' + esc(r.music.title) + '》' : ''}</a>`;
+  if (r.cover) html += `<a class="green" href="${dlUrl(r.cover, nameBase + JY.t('-封面','-cover'))}">⬇ ${JY.t('下载封面','Download Cover')}</a>`;
+  if (r.music && r.music.url) html += `<a class="green" href="${dlUrl(r.music.url, r.music.title || 'music')}">⬇ ${JY.t('背景音乐','Background Music')}${r.music.title ? '《' + esc(r.music.title) + '》' : ''}</a>`;
   html += '</div>';
   const imgs = (r.images || []).filter((i) => i.url !== r.cover);
   if (imgs.length) {
     html += '<div class="thumbs">' + imgs.map((i) =>
-      `<a href="${dlUrl(i.url, nameBase + '-' + (i.label || '图片'))}"><img src="${esc(i.url)}" alt="${esc(i.label || '图片')}" referrerpolicy="no-referrer" loading="lazy"></a>`
+      `<a href="${dlUrl(i.url, nameBase + '-' + (i.label || JY.t('图片','photo')))}"><img src="${esc(i.url)}" alt="${esc(trApi(i.label || JY.t('图片','Photo')))}" referrerpolicy="no-referrer" loading="lazy"></a>`
     ).join('') + '</div>';
-    html += `<p class="hint">共 ${imgs.length} 张图片，点图片即可下载原图</p>`;
+    html += `<p class="hint">${JY.t('共 ' + imgs.length + ' 张图片，点图片即可下载原图', imgs.length + ' photos — tap one to download the original')}</p>`;
   }
-  if (r.notice) html += `<div class="warn">⚠ ${esc(r.notice)}</div>`;
+  if (r.notice) html += `<div class="warn">⚠ ${esc(trApi(r.notice))}</div>`;
   html += '</div>';
   card.innerHTML = html;
   card.querySelectorAll('[data-merge]').forEach((a) => {
@@ -202,7 +235,7 @@ async function loadFFmpeg() {
 
 async function fetchBuf(url) {
   const res = await fetch(dlUrl(url, 'tmp'));
-  if (!res.ok) throw new Error('下载失败 HTTP ' + res.status);
+  if (!res.ok) throw new Error(JY.t('下载失败 HTTP ','Download failed, HTTP ') + res.status);
   return new Uint8Array(await res.arrayBuffer());
 }
 
@@ -210,11 +243,11 @@ async function mergeDownload(a, v, nameBase) {
   const old = a.textContent;
   a.style.pointerEvents = 'none';
   try {
-    a.textContent = '⏳ 下载画面中…';
+    a.textContent = JY.t('⏳ 下载画面中…','⏳ Downloading video…');
     const videoBuf = await fetchBuf(v.url);
-    a.textContent = '⏳ 下载声音中…';
+    a.textContent = JY.t('⏳ 下载声音中…','⏳ Downloading audio…');
     const audioBuf = await fetchBuf(v.audioUrl);
-    a.textContent = '⏳ 合并声音中…（首次要加载合并工具）';
+    a.textContent = JY.t('⏳ 合并声音中…（首次要加载合并工具）','⏳ Merging audio… (first time loads the merge tool)');
     const ff = await loadFFmpeg();
     await ff.writeFile('v.mp4', videoBuf);
     await ff.writeFile('a.m4a', audioBuf);
@@ -226,9 +259,9 @@ async function mergeDownload(a, v, nameBase) {
     link.download = (nameBase || 'video') + '.mp4';
     link.click();
     setTimeout(() => URL.revokeObjectURL(link.href), 60000);
-    a.textContent = '✅ 已合并下载';
+    a.textContent = JY.t('✅ 已合并下载','✅ Merged & downloaded');
   } catch (err) {
-    a.textContent = '❌ 合并失败，点 360P 版试试';
+    a.textContent = JY.t('❌ 合并失败，点 360P 版试试','❌ Merge failed — try the 360P version');
     console.error(err);
   } finally {
     a.style.pointerEvents = '';
@@ -249,7 +282,7 @@ function renderHistory() {
   const list = loadHistory();
   $('historyBox').hidden = !list.length;
   $('history').innerHTML = list.map((h, i) =>
-    `<div class="hitem"><span class="tag">${esc(h.platformLabel || '')}</span><span class="t">${esc(h.title || h.url)}</span><button data-i="${i}">重新解析</button></div>`
+    `<div class="hitem"><span class="tag">${esc(plat(h.platformLabel || ''))}</span><span class="t">${esc(h.title || h.url)}</span><button data-i="${i}">${JY.t('重新解析','Parse Again')}</button></div>`
   ).join('');
   $('history').querySelectorAll('button').forEach((b) => {
     b.onclick = () => { input.value = list[Number(b.dataset.i)].url; parse(false); window.scrollTo({ top: 0, behavior: 'smooth' }); };
@@ -258,14 +291,14 @@ function renderHistory() {
 
 async function parse(batch) {
   const text = input.value.trim();
-  if (!text) { statusEl.textContent = '先粘贴链接再点解析哦'; input.focus(); return; }
+  if (!text) { statusEl.textContent = JY.t('先粘贴链接再点解析哦','Paste a link first, then tap Parse'); input.focus(); return; }
   const lines = text.split(/\n+/).map((s) => s.trim()).filter(Boolean);
   if (!batch && lines.length > 1 && lines.filter((l) => /https?:\/\//.test(l)).length > 1) {
     // 多行多链接自动按批量处理
     batch = true;
   }
   $('btnParse').disabled = $('btnBatch').disabled = true;
-  statusEl.textContent = batch ? '批量解析中，请稍等…' : '解析中，请稍等…';
+  statusEl.textContent = batch ? JY.t('批量解析中，请稍等…','Batch parsing, please wait…') : JY.t('解析中，请稍等…','Parsing, please wait…');
   resultsEl.innerHTML = '';
   try {
     const resp = await fetch('/api/parse', {
@@ -274,7 +307,7 @@ async function parse(batch) {
       body: JSON.stringify(batch ? { urls: lines.slice(0, 20) } : { text }),
     });
     const data = await resp.json();
-    if (!data.ok) throw new Error(data.error || '解析失败');
+    if (!data.ok) throw new Error(trApi(data.error) || JY.t('解析失败','Parsing failed'));
     let okCount = 0;
     for (const r of data.results) {
       resultsEl.appendChild(renderResult(r));
@@ -283,9 +316,10 @@ async function parse(batch) {
         saveHistory({ url: r.sourceUrl, title: r.title, platformLabel: r.platformLabel, at: Date.now() });
       }
     }
-    statusEl.textContent = `解析完成：${okCount}/${data.results.length} 条成功`;
+    lastView = { kind: 'parse', results: data.results, ok: okCount };
+    statusEl.textContent = JY.t(`解析完成：${okCount}/${data.results.length} 条成功`, `Done: ${okCount}/${data.results.length} parsed successfully`);
   } catch (e) {
-    statusEl.textContent = '出错了：' + e.message;
+    statusEl.textContent = JY.t('出错了：','Something went wrong: ') + trApi(e.message);
   } finally {
     $('btnParse').disabled = $('btnBatch').disabled = false;
   }
@@ -293,15 +327,16 @@ async function parse(batch) {
 
 $('btnParse').onclick = () => parse(false);
 $('btnBatch').onclick = () => parse(true);
-$('btnClear').onclick = () => { input.value = ''; resultsEl.innerHTML = ''; statusEl.textContent = ''; input.focus(); };
+$('btnClear').onclick = () => { input.value = ''; resultsEl.innerHTML = ''; statusEl.textContent = ''; lastView = null; input.focus(); };
 $('btnPaste').onclick = async () => {
   try { input.value = await navigator.clipboard.readText(); input.focus(); }
-  catch { statusEl.textContent = '浏览器不让自动粘贴，长按输入框手动粘贴吧'; input.focus(); }
+  catch { statusEl.textContent = JY.t('浏览器不让自动粘贴，长按输入框手动粘贴吧','The browser blocked auto-paste — long-press the box to paste manually'); input.focus(); }
 };
 $('btnClearHistory').onclick = () => { localStorage.removeItem(HISTORY_KEY); renderHistory(); };
 renderHistory();
 
 let searchPlatform = 'all';
+let lastView = null;
 function paintSearchPlatforms() {
   document.querySelectorAll('#searchPlatforms .sp').forEach((b) => {
     const on = b.dataset.p === searchPlatform;
@@ -316,29 +351,39 @@ paintSearchPlatforms();
 
 async function doSearch() {
   const q = $('searchInput').value.trim();
-  if (!q) { statusEl.textContent = '先输入搜索关键词'; return; }
+  if (!q) { statusEl.textContent = JY.t('先输入搜索关键词','Enter a search keyword first'); return; }
   $('btnSearch').disabled = true;
-  statusEl.textContent = '搜索中…';
+  statusEl.textContent = JY.t('搜索中…','Searching…');
   resultsEl.innerHTML = '';
   try {
     const resp = await fetch('/api/search?platform=' + searchPlatform + '&q=' + encodeURIComponent(q));
     const data = await resp.json();
-    if (!data.ok) throw new Error(data.error || '搜索失败');
-    statusEl.textContent = `找到 ${data.count} 个视频，点「解析下载」拿下载链接`;
+    if (!data.ok) throw new Error(trApi(data.error) || JY.t('搜索失败','Search failed'));
+    lastView = { kind: 'search', data };
+    renderSearchCards(data);
+  } catch (e) {
+    statusEl.textContent = JY.t('出错了：','Something went wrong: ') + trApi(e.message);
+  } finally {
+    $('btnSearch').disabled = false;
+  }
+}
+function renderSearchCards(data) {
+    statusEl.textContent = JY.t(`找到 ${data.count} 个视频，点「解析下载」拿下载链接`, `Found ${data.count} videos — tap “Parse & Download” for download links`);
+    resultsEl.innerHTML = '';
     for (const v of data.results) {
       const card = document.createElement('div');
       card.className = 'card';
       card.innerHTML =
-        (v.cover ? `<img class="cover" src="${esc(v.cover)}" alt="封面" referrerpolicy="no-referrer" onerror="this.remove()">` : '') +
-        `<div class="main"><span class="tag">${esc(v.platformLabel)}</span>` +
-        `<div class="title">${esc(v.title || '（无标题）')}</div>` +
-        `<div class="meta">${esc([v.author && '@' + v.author, v.duration && '时长 ' + v.duration, v.views].filter(Boolean).join(' · '))}</div>` +
-        `<div class="dl"><a href="#" data-preview>▶ 预览播放</a><a href="#" data-parse>⬇ 解析下载</a><a class="alt" href="${esc(v.url)}" target="_blank" rel="noopener noreferrer">原视频</a></div><div data-player></div></div>`;
+        (v.cover ? `<img class="cover" src="${esc(v.cover)}" alt="${JY.t('封面','Cover')}" referrerpolicy="no-referrer" onerror="this.remove()">` : '') +
+        `<div class="main"><span class="tag">${esc(plat(v.platformLabel))}</span>` +
+        `<div class="title">${esc(trApi(v.title) || JY.t('（无标题）','(Untitled)'))}</div>` +
+        `<div class="meta">${esc([v.author && '@' + v.author, v.duration && JY.t('时长 ','Length ') + v.duration, trApi(v.views)].filter(Boolean).join(' · '))}</div>` +
+        `<div class="dl"><a href="#" data-preview>▶ ${JY.t('预览播放','Preview')}</a><a href="#" data-parse>⬇ ${JY.t('解析下载','Parse & Download')}</a><a class="alt" href="${esc(v.url)}" target="_blank" rel="noopener noreferrer">${JY.t('原视频','Original')}</a></div><div data-player></div></div>`;
       card.querySelector('[data-preview]').onclick = async (e) => {
         e.preventDefault();
         const btn = e.currentTarget;
         const box = card.querySelector('[data-player]');
-        btn.textContent = '⏳ 加载预览…';
+        btn.textContent = JY.t('⏳ 加载预览…','⏳ Loading preview…');
         try {
           const resp = await fetch('/api/parse', {
             method: 'POST',
@@ -348,15 +393,15 @@ async function doSearch() {
           const data = await resp.json();
           const r = data.results && data.results[0];
           const vid = r && (r.videos || []).find((x) => !x.audioUrl) || (r && r.videos && r.videos[0]);
-          if (!vid) throw new Error((r && r.error) || '这个视频预览不了，点解析下载试试');
-          const sizes = (r.videos || []).map((x) => esc(x.label || '') + fmtSize(x.size)).join(' · ');
+          if (!vid) throw new Error(trApi(r && r.error) || JY.t('这个视频预览不了，点解析下载试试','This video cannot be previewed — try Parse & Download'));
+          const sizes = (r.videos || []).map((x) => esc(trApi(x.label || '')) + fmtSize(x.size)).join(' · ');
           box.innerHTML = `<video controls autoplay playsinline poster="${esc(v.cover || '')}" src="${esc(vid.url)}" style="width:100%;max-height:420px;border-radius:10px;margin-top:12px;background:#000"></video>` +
-            (sizes ? `<div class="meta">大小：${sizes}</div>` : '') +
-            (vid.audioUrl ? '<div class="warn">预览为无声画面，下载版有声音</div>' : '');
-          btn.textContent = '▶ 预览播放';
+            (sizes ? `<div class="meta">${JY.t('大小：','Sizes: ')}${sizes}</div>` : '') +
+            (vid.audioUrl ? '<div class="warn">' + JY.t('预览为无声画面，下载版有声音','Preview is silent; the download has sound') + '</div>' : '');
+          btn.textContent = '▶ ' + JY.t('预览播放','Preview');
         } catch (err) {
-          btn.textContent = '▶ 预览播放';
-          box.innerHTML = `<div class="err">${esc(err.message)}</div>`;
+          btn.textContent = '▶ ' + JY.t('预览播放','Preview');
+          box.innerHTML = `<div class="err">${esc(trApi(err.message))}</div>`;
         }
       };
       card.querySelector('[data-parse]').onclick = (e) => {
@@ -367,29 +412,41 @@ async function doSearch() {
       };
       resultsEl.appendChild(card);
     }
-  } catch (e) {
-    statusEl.textContent = '出错了：' + e.message;
-  } finally {
-    $('btnSearch').disabled = false;
-  }
 }
 $('btnShare').onclick = async () => {
-  const data = { title: '净影 - 无水印视频解析下载', text: '免费无水印下载抖音/B站/YouTube视频，还能搜视频预览下载', url: 'https://gj.gcjc.me' };
+  const data = { title: JY.t('净影 - 无水印视频解析下载','净影 JINGYING - No-Watermark Video Downloader'), text: JY.t('免费无水印下载抖音/B站/YouTube视频，还能搜视频预览下载','Download Douyin / Bilibili / YouTube videos without watermark, free — plus search, preview and download'), url: 'https://gj.gcjc.me' };
   if (navigator.share) { try { await navigator.share(data); } catch {} }
-  else { await navigator.clipboard.writeText(data.url); $('btnShare').textContent = '链接已复制'; }
+  else { await navigator.clipboard.writeText(data.url); $('btnShare').textContent = JY.t('链接已复制','Link Copied'); }
 };
-fetch('/api/hot').then((r) => r.json()).then((d) => {
+let hotData = null;
+function renderHot() {
   const box = $('hotList');
-  if (!d.ok || !d.results?.length) { box.innerHTML = '<p class="hint">热门榜单暂时加载不了</p>'; return; }
+  if (!hotData) { box.innerHTML = '<p class="hint">' + JY.t('热门榜单暂时加载不了','Trending list is unavailable right now') + '</p>'; return; }
   box.innerHTML = '';
-  d.results.forEach((v, i) => {
+  hotData.forEach((v, i) => {
     const item = document.createElement('div');
     item.className = 'hitem';
-    item.innerHTML = `<b style="color:#2f7bff">${i + 1}</b><img src="${esc(v.cover)}" referrerpolicy="no-referrer" style="width:84px;height:52px;object-fit:cover;border-radius:8px" onerror="this.remove()"><span class="t">${esc(v.title)}<br><small style="color:#999">@${esc(v.author)} · 时长 ${esc(v.duration)} · ${esc(v.views)}</small></span><button>解析下载</button>`;
+    item.innerHTML = `<b style="color:#2f7bff">${i + 1}</b><img src="${esc(v.cover)}" referrerpolicy="no-referrer" style="width:84px;height:52px;object-fit:cover;border-radius:8px" onerror="this.remove()"><span class="t">${esc(v.title)}<br><small style="color:#999">@${esc(v.author)} · ${JY.t('时长 ','Length ')}${esc(v.duration)} · ${esc(trApi(v.views))}</small></span><button>${JY.t('解析下载','Parse & Download')}</button>`;
     item.querySelector('button').onclick = () => { input.value = v.url; window.scrollTo({ top: 0, behavior: 'smooth' }); parse(); };
     box.appendChild(item);
   });
-}).catch(() => { $('hotList').innerHTML = '<p class="hint">热门榜单暂时加载不了</p>'; });
+}
+fetch('/api/hot').then((r) => r.json()).then((d) => {
+  if (d.ok && d.results?.length) hotData = d.results;
+  renderHot();
+}).catch(renderHot);
+document.addEventListener('jy-lang', () => {
+  renderHistory();
+  if (hotData) renderHot();
+  if (!lastView) return;
+  if (lastView.kind === 'parse') {
+    resultsEl.innerHTML = '';
+    lastView.results.forEach((r) => resultsEl.appendChild(renderResult(r)));
+    statusEl.textContent = JY.t(`解析完成：${lastView.ok}/${lastView.results.length} 条成功`, `Done: ${lastView.ok}/${lastView.results.length} parsed successfully`);
+  } else if (lastView.kind === 'search') {
+    renderSearchCards(lastView.data);
+  }
+});
 $('btnSearch').onclick = doSearch;
 $('searchInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') doSearch(); });
 </script>

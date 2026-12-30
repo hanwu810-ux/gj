@@ -70,6 +70,7 @@ footer{text-align:center;color:#999;font-size:13px;line-height:1.9;padding:0 16p
   </div>
 </div>
 <footer>净影 gj.gcjc.me · 免费工具，输入内容不上传</footer>
+<script src="/i18n.js"></script>
 <script>
 const $ = (id) => document.getElementById(id);
 const TEMPLATES = {
@@ -78,18 +79,24 @@ const TEMPLATES = {
   research: (t, a, tone) => '你是一名调研助手。帮我查清「' + t + '」：1）它是什么、解决什么问题；2）主流方案各有什么限制（费用、地区、门槛）；3）适合' + a + '的方案排序及理由。要求：每条结论标注来源或说明是推测，不确定的写「待核实」，不要把广告话术当事实。语气：' + tone + '。',
   office: (t, a, tone) => '你是一名办公交付助手。任务：「' + t + '」。交付对象：' + a + '。要求：先给结论，再给依据和下一步动作；结构用标题加短句，不堆空话；涉及数字必须注明来源或计算方式；最后列出待确认事项。语气：' + tone + '。',
 };
+const TEMPLATES_EN = {
+  hook: (t, a, tone) => 'You are a short-video director. Write 5 opening hooks (first 3 seconds) about "' + t + '", using five techniques: conflict, contrast, suspense, numbers, and a pain-point question. Audience: ' + a + '. Tone: ' + tone + '. Rules: each hook under 12 words, no exaggerated claims or invented numbers; after each hook add a follow-up line, plus a matching title and big cover text (under 5 words).',
+  copy: (t, a, tone) => 'You are a product copywriter. Write sales copy for "' + t + '": open with one line naming the user pain point, list 3 real selling points (each with a use case), and end with a clear call to action. Audience: ' + a + '. Tone: ' + tone + '. Rules: never invent sales figures, reviews, discounts or effects; state price and limits clearly; keep it under 200 words.',
+  research: (t, a, tone) => 'You are a research assistant. Help me get clear on "' + t + '": 1) what it is and what problem it solves; 2) the limits of mainstream options (cost, region, barriers); 3) a ranked recommendation for ' + a + ' with reasons. Rules: cite a source for each claim or mark it as inference; write "to verify" when unsure; never treat ad copy as fact. Tone: ' + tone + '.',
+  office: (t, a, tone) => 'You are an office deliverables assistant. Task: "' + t + '". Audience: ' + a + '. Rules: conclusion first, then evidence and next actions; use headings and short sentences, no filler; any number must show its source or calculation; end with a list of open questions. Tone: ' + tone + '.',
+};
 function generate() {
   const topic = $('topic').value.trim();
-  if (!topic) { $('status').textContent = '先填主题再生成'; $('topic').focus(); return; }
-  const audience = $('audience').value.trim() || '普通用户';
-  $('output').value = TEMPLATES[$('scene').value](topic, audience, $('tone').value);
-  $('status').textContent = '已生成，复制到 AI 对话里就能用';
+  if (!topic) { $('status').textContent = JY.t('先填主题再生成','Enter a topic first'); $('topic').focus(); return; }
+  const audience = $('audience').value.trim() || JY.t('普通用户','general audience');
+  $('output').value = (JY.lang === 'en' ? TEMPLATES_EN : TEMPLATES)[$('scene').value](topic, audience, $('tone').value);
+  $('status').textContent = JY.t('已生成，复制到 AI 对话里就能用','Generated — copy it into any AI chat');
 }
 $('btnGen').onclick = generate;
 $('btnCopy').onclick = async () => {
   if (!$('output').value) { generate(); if (!$('output').value) return; }
-  try { await navigator.clipboard.writeText($('output').value); $('status').textContent = '已复制'; }
-  catch { $('output').select(); $('status').textContent = '已选中，长按或 Ctrl+C 复制'; }
+  try { await navigator.clipboard.writeText($('output').value); $('status').textContent = JY.t('已复制','Copied'); }
+  catch { $('output').select(); $('status').textContent = JY.t('已选中，长按或 Ctrl+C 复制','Selected — long-press or Ctrl+C to copy'); }
 };
 $('btnClear').onclick = () => { $('topic').value = ''; $('audience').value = ''; $('output').value = ''; $('status').textContent = ''; };
 </script>

@@ -57,6 +57,7 @@ footer{text-align:center;color:#999;font-size:13px;line-height:1.9;padding:0 16p
   </div>
 </div>
 <footer>净影 gj.gcjc.me · 免费工具，数据只在你的浏览器里处理</footer>
+<script src="/i18n.js"></script>
 <script>
 const $ = (id) => document.getElementById(id);
 function parseTime(s) {
@@ -91,11 +92,11 @@ function formatSrt(text, shiftSec, stripTags) {
 }
 function run() {
   const raw = $('input').value;
-  if (!raw.trim()) { $('status').textContent = '先粘贴字幕内容'; return null; }
+  if (!raw.trim()) { $('status').textContent = JY.t('先粘贴字幕内容','Paste your subtitles first'); return null; }
   const r = formatSrt(raw, parseFloat($('shift').value) || 0, $('strip').checked);
-  if (!r.count) { $('status').textContent = '没识别到字幕条目，检查是不是 SRT 格式'; return null; }
+  if (!r.count) { $('status').textContent = JY.t('没识别到字幕条目，检查是不是 SRT 格式','No subtitle cues recognized — check that it is SRT format'); return null; }
   $('input').value = r.text;
-  $('status').textContent = '格式化完成：共 ' + r.count + ' 条字幕';
+  $('status').textContent = JY.t('格式化完成：共 ' + r.count + ' 条字幕', 'Done: ' + r.count + ' subtitle cues formatted');
   return r;
 }
 $('btnFormat').onclick = run;
@@ -110,8 +111,8 @@ $('btnDownload').onclick = () => {
   setTimeout(() => URL.revokeObjectURL(a.href), 30000);
 };
 $('btnSample').onclick = () => {
-  $('input').value = '7\n0:00:01.000 --> 0:00:03.500\n<i>第一句字幕</i>\n\n9\n00:00:04,000 --> 00:00:06,200\n第二句，编号是乱的\n';
-  $('status').textContent = '示例已填入，点格式化试试';
+  $('input').value = JY.t('7\n0:00:01.000 --> 0:00:03.500\n<i>第一句字幕</i>\n\n9\n00:00:04,000 --> 00:00:06,200\n第二句，编号是乱的\n', '7\n0:00:01.000 --> 0:00:03.500\n<i>First subtitle line</i>\n\n9\n00:00:04,000 --> 00:00:06,200\nSecond line, numbering is messy\n');
+  $('status').textContent = JY.t('示例已填入，点格式化试试','Sample loaded — tap Format to try it');
 };
 $('btnClear').onclick = () => { $('input').value = ''; $('status').textContent = ''; };
 </script>
