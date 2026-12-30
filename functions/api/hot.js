@@ -1,10 +1,4 @@
-import handler from '../../api/hot.js';
-export async function onRequest(context){
-  const req=context.request; const url=new URL(req.url);
-  let body={}; if(req.method==='POST'){ try{body=await req.json()}catch{} }
-  const mockReq={method:req.method,url:url.pathname+url.search,body,headers:Object.fromEntries(req.headers)};
-  let status=200,headers={},data=null;
-  const mockRes={setHeader:(k,v)=>headers[k]=v,status:(s)=>{status=s;return mockRes},json:(d)=>{data=d;return mockRes},send:(d)=>{data=d;return mockRes},end:(d)=>{data=d??data;return mockRes}};
-  await handler(mockReq,mockRes);
-  return new Response(typeof data==='string'?data:JSON.stringify(data),{status,headers:{'Content-Type':'application/json',...headers}});
+export async function onRequest(){
+  try{const r=await fetch('https://gj-two.vercel.app/api/hot'); if(r.ok) return new Response(await r.text(),{headers:{'Content-Type':'application/json'}});}catch{}
+  return Response.json({ok:false,error:'热门榜单加载失败'});
 }
